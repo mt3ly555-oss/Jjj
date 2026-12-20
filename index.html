@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4-Character Roblox Name Generator</title>
+<style>
+:root{color-scheme:dark;--bg:#090e1d;--panel:#141d33;--line:#2b3a59;--muted:#a5b1c8;--text:#f5f7ff;--accent:#7898ff;--gold:#ffd27a}
+*{box-sizing:border-box}body{margin:0;padding:20px;background:radial-gradient(circle at 15% 0%,#1b2a4b,transparent 42%),var(--bg);color:var(--text);font:16px system-ui,sans-serif}main{max-width:650px;margin:auto}.tag{font-size:12px;letter-spacing:.14em;color:#9eb5ff;font-weight:800}h1{font-size:clamp(27px,6vw,38px);margin:8px 0}.muted{color:var(--muted);line-height:1.55}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:16px 0}button,select{width:100%;padding:14px;border:0;border-radius:11px;font:inherit;font-weight:750}button{background:var(--accent);color:#081226;margin-top:12px}button.secondary{background:#263653;color:var(--text)}button:disabled{opacity:.55}.candidate{font:800 36px ui-monospace,monospace;letter-spacing:.08em;text-align:center;padding:22px 8px;overflow-wrap:anywhere}.status{padding:12px;border:1px solid var(--line);border-radius:12px;color:var(--gold);line-height:1.5}.small{font-size:13px}a{color:#b5c8ff}
+</style></head>
+<body><main>
+<div class="tag">ROBLOX NAME LAB</div><h1>4-Character Name Generator</h1>
+<p class="muted">Generates random 4-character username candidates automatically.</p>
+<section class="panel">
+<label for="style">Characters</label>
+<select id="style"><option value="both">Letters + numbers</option><option value="letters">Letters only</option></select>
+<div class="candidate" id="name" aria-live="polite">----</div>
+<div class="status" id="status">Ready. Tap Start to generate candidates.</div>
+<button id="start">Start generating</button>
+<button id="stop" class="secondary" disabled>Stop</button>
+<button id="copy" class="secondary">Copy current name</button>
+<button id="signup" class="secondary">Open Roblox signup</button>
+</section>
+<section class="panel"><strong>Important: availability is not verified</strong>
+<p class="muted small">This page only creates names on your device. Roblox blocks this browser from reading its signup-check response, so this page cannot reliably tell whether a name is available. It will not claim a candidate is available or try to bypass Roblox protections. Confirm a name on Roblox's official signup page.</p>
+</section></main>
+<script>
+const $=id=>document.getElementById(id);let timer=null,current='----',count=0;
+function generate(){const letters='abcdefghijklmnopqrstuvwxyz';const digits='0123456789';const chars=$('style').value==='letters'?letters:letters+digits;const bytes=new Uint32Array(4);crypto.getRandomValues(bytes);current=Array.from(bytes,b=>chars[b%chars.length]).join('');$('name').textContent=current;count++;$('status').textContent=`Generated ${count.toLocaleString()} candidates. Availability has not been checked.`}
+$('start').onclick=()=>{if(timer)return;generate();timer=setInterval(generate,900);$('start').disabled=true;$('stop').disabled=false;$('status').textContent='Generating candidates locally. These are not confirmed available.'};
+$('stop').onclick=()=>{if(timer)clearInterval(timer);timer=null;$('start').disabled=false;$('stop').disabled=true;$('status').textContent=`Stopped after ${count.toLocaleString()} candidates. None have been availability-verified.`};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(current);$('status').textContent=`Copied ${current}. Availability has not been checked.`}catch{$('status').textContent='Copy was blocked by the browser. Select the name and copy it manually.'}};
+$('signup').onclick=()=>window.open('https://www.roblox.com/','_blank','noopener');
+</script></body></html>
